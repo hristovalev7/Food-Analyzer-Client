@@ -83,7 +83,7 @@ public class Client {
 
     private void handleResponse(String response) {
         if (response.equals(EMPTY_RESPONSE)) {
-            System.out.println("No matches found");
+            System.out.println("The server return an empty response.");
             return;
         }
         List<Food> foods = gson.fromJson(response, LIST_TYPE);
@@ -94,7 +94,7 @@ public class Client {
         if (foods == null) {
             return;
         }
-        
+
         for (Food food : foods) {
             System.out.println("Name: " + food.description());
             System.out.println("Barcode: " + food.gtinUpc());

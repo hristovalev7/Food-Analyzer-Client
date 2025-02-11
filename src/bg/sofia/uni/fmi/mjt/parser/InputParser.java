@@ -38,6 +38,12 @@ public class InputParser {
         return normalizedInput;
     }
 
+    private String normalize(String input) {
+        return input
+            .strip()
+            .replaceAll("\\s+", " ");
+    }
+
     private String handleBarcode(String[] arguments) {
         Path image = null;
         String code = null;
@@ -58,28 +64,21 @@ public class InputParser {
             return BARCODE_COMMAND + " " + code;
         }
         if (image == null) {
-            return BARCODE_COMMAND;
+            return EMPTY_QUERY;
         }
 
         return decodeImage(image);
     }
 
     private String decodeImage(Path image) {
-        BarcodeDecoder barcodeDecoder = new BarcodeDecoder(client.getLogger());
         String barcode;
         try {
-            barcode = barcodeDecoder.decode(image);
+            barcode = BarcodeDecoder.decode(image);
         } catch (BarcodeDecodeException e) {
             System.out.println("There was a problem decoding the barcode");
             client.getLogger().log(e);
             return EMPTY_QUERY;
         }
         return BARCODE_COMMAND + " " + barcode;
-    }
-
-    private String normalize(String input) {
-        return input
-            .strip()
-            .replaceAll("\\s+", " ");
     }
 }
