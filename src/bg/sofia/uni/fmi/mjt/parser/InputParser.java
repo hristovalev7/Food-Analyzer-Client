@@ -1,18 +1,28 @@
 package bg.sofia.uni.fmi.mjt.parser;
 
 import bg.sofia.uni.fmi.mjt.barcode.BarcodeDecoder;
+import bg.sofia.uni.fmi.mjt.client.Client;
+import bg.sofia.uni.fmi.mjt.exception.BarcodeDecodeException;
 
 import java.nio.file.Path;
 
 public class InputParser {
     private static final int COMMAND = 0;
+    private static final String EMPTY_QUERY = "";
     private static final String BARCODE_COMMAND = "get-food-by-barcode";
     private static final String IMAGE_OPTION = "--img=";
     private static final String CODE_OPTION = "--code=";
+    private static final String QUIT_COMMAND = "quit";
 
-    public static String getCommand(String input) {
+    private final Client client;
+
+    public InputParser(Client client) {
+        this.client = client;
+    }
+
+    public String getCommand(String input) {
         if (input == null) {
-            return "";
+            return EMPTY_QUERY;
         }
 
         String normalizedInput = normalize(input);
@@ -20,11 +30,15 @@ public class InputParser {
 
         if (arguments[COMMAND].equals(BARCODE_COMMAND)) {
             return handleBarcode(arguments);
+        } else if (arguments[COMMAND].equals(QUIT_COMMAND)) {
+            client.stop();
+            return EMPTY_QUERY;
         }
+
         return normalizedInput;
     }
 
-    private static String handleBarcode(String[] arguments) {
+    private String handleBarcode(String[] arguments) {
         Path image = null;
         String code = null;
 
@@ -39,17 +53,31 @@ public class InputParser {
         return constructBarcodeRequest(image, code);
     }
 
-    private static String constructBarcodeRequest(Path image, String code) {
+    private String constructBarcodeRequest(Path image, String code) {
         if (code != null) {
             return BARCODE_COMMAND + " " + code;
         }
         if (image == null) {
             return BARCODE_COMMAND;
         }
-        return BARCODE_COMMAND + " " + BarcodeDecoder.decode(image);
+
+        return decodeImage(image);
     }
 
-    private static String normalize(String input) {
+    private String decodeImage(Path image) {
+        BarcodeDecoder barcodeDecoder = new BarcodeDecoder(client.getLogger());
+        String barcode;
+        try {
+            barcode = barcodeDecoder.decode(image);
+        } catch (BarcodeDecodeException e) {
+            System.out.println("There was a problem decoding the barcode");
+            client.getLogger().log(e);
+            return EMPTY_QUERY;
+        }
+        return BARCODE_COMMAND + " " + barcode;
+    }
+
+    private String normalize(String input) {
         return input
             .strip()
             .replaceAll("\\s+", " ");
