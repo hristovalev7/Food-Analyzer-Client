@@ -54,8 +54,6 @@ public class InputParser {
                 code = argument.substring(CODE_OPTION.length());
             } else if (argument.startsWith(IMAGE_OPTION)) {
                 image = createPath(argument);
-//                String filename = argument.substring(IMAGE_OPTION.length());
-//                image = Path.of(filename.replaceAll("\"", ""));
             }
         }
 

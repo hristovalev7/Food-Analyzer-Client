@@ -100,6 +100,7 @@ public class Client {
             System.out.println("Name: " + food.description());
             System.out.println("Barcode: " + food.gtinUpc());
             System.out.println("FDC ID: " + food.fdcId());
+            System.out.println("Ingredients: " + food.ingredients());
             List<Nutrient> nutrients = food.foodNutrients()
                 .stream()
                 .filter(nutrient -> NUTRIENTS.contains(nutrient.nutrientId()))
