@@ -4,6 +4,7 @@ import bg.sofia.uni.fmi.mjt.barcode.BarcodeDecoder;
 import bg.sofia.uni.fmi.mjt.client.Client;
 import bg.sofia.uni.fmi.mjt.exception.BarcodeDecodeException;
 
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 
 public class InputParser {
@@ -52,11 +53,26 @@ public class InputParser {
             if (argument.startsWith(CODE_OPTION)) {
                 code = argument.substring(CODE_OPTION.length());
             } else if (argument.startsWith(IMAGE_OPTION)) {
-                image = Path.of(argument.substring(IMAGE_OPTION.length()));
+                image = createPath(argument);
+//                String filename = argument.substring(IMAGE_OPTION.length());
+//                image = Path.of(filename.replaceAll("\"", ""));
             }
         }
 
         return constructBarcodeRequest(image, code);
+    }
+
+    private Path createPath(String argument) {
+        String filePath = argument.substring(IMAGE_OPTION.length());
+        Path path;
+        try {
+            path = Path.of(filePath.replaceAll("\"", ""));
+        } catch (InvalidPathException e) {
+            System.out.println("Invalid path: " + filePath);
+            client.getLogger().log("Invalid path: " + filePath);
+            return null;
+        }
+        return path;
     }
 
     private String constructBarcodeRequest(Path image, String code) {

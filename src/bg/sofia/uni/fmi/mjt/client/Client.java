@@ -70,11 +70,12 @@ public class Client {
                 logger.log("Sent: " + input + " to the server");
                 String response = reader.readLine();
                 handleResponse(response);
+                logger.log("Received a response from the server");
             }
 
         } catch (IOException e) {
             logger.log(e);
-            System.out.println("There was an error starting the server. Logs are available in" +
+            System.out.println("There was an error connecting to the server. Logs are available in" +
                 Logger.LOG_DIRECTORY.toAbsolutePath());
         } finally {
             logger.close();
@@ -83,7 +84,7 @@ public class Client {
 
     private void handleResponse(String response) {
         if (response.equals(EMPTY_RESPONSE)) {
-            System.out.println("The server return an empty response.");
+            System.out.println("The server returned an empty response.");
             return;
         }
         List<Food> foods = gson.fromJson(response, LIST_TYPE);
