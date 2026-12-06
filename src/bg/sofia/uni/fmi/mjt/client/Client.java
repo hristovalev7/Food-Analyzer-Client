@@ -66,7 +66,7 @@ public class Client {
                     continue;
                 }
 
-                writer.println(input);
+                writer.println(input + "\0");
                 logger.log("Sent: " + input + " to the server");
                 String response = reader.readLine();
                 handleResponse(response);
